@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملفي الشخصي ثلاثي الأبعاد | محمد رضا مرسي ابراهيم</title>
+    <!-- خطوط عربية جميلة -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;500;700;900&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <!-- أيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ===== CSS Variables & Reset ===== */
+        :root {
+            --bg-color: #0a0a0f;
+            --card-bg: rgba(20, 20, 30, 0.85);
+            --primary: #00f3ff;
+            --secondary: #bc13fe;
+            --accent: #ff2d75;
+            --text-main: #e0e0e0;
+            --text-dim: #888;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --font-ar: 'Tajawal', sans-serif;
+            --font-en: 'Space Grotesk', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { font-family: var(--font-ar); background: var(--bg-color); color: var(--text-main); overflow-x: hidden; line-height: 1.7; }
+        canvas { display: block; position: fixed; top: 0; left: 0; z-index: -1; width: 100%; height: 100%; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(var(--primary), var(--secondary)); border-radius: 4px; }
+
+        /* ===== Layout ===== */
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 10; }
+        section { padding: 100px 0; opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1); }
+        section.visible { opacity: 1; transform: translateY(0); }
+        .section-title { font-size: 2.5rem; font-weight: 900; text-align: center; margin-bottom: 60px; position: relative; font-family: var(--font-en); letter-spacing: 2px; }
+        .section-title::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 60px; height: 4px; background: linear-gradient(90deg, var(--primary), var(--secondary)); border-radius: 2px; }
+        .section-title span { background: linear-gradient(90deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        /* ===== Hero Section ===== */
+        #hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding-top: 0; }
+        .hero-content { max-width: 800px; }
+        .hero-greeting { font-size: 1.2rem; color: var(--primary); font-weight: 500; margin-bottom: 10px; letter-spacing: 3px; text-transform: uppercase; font-family: var(--font-en); }
+        .hero-name { font-size: clamp(2.6rem, 7vw, 4.8rem); font-weight: 900; line-height: 1.2; margin-bottom: 15px; font-family: var(--font-ar); background: linear-gradient(135deg, #fff 0%, var(--primary) 50%, var(--secondary) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 0 25px rgba(0, 243, 255, 0.25)); animation: glow 3s ease-in-out infinite alternate; }
+        @keyframes glow { from { filter: drop-shadow(0 0 10px rgba(0,243,255,0.2)); } to { filter: drop-shadow(0 0 30px rgba(188,19,254,0.4)); } }
+        .hero-title { font-size: 1.7rem; font-weight: 300; color: var(--text-dim); margin-bottom: 30px; min-height: 50px; }
+        .hero-title .typed-cursor { color: var(--accent); animation: blink 1s infinite; font-weight: 900; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .hero-bio { font-size: 1.1rem; color: var(--text-dim); max-width: 650px; margin: 0 auto 40px; line-height: 2; }
+        .hero-btns { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 50px; }
+        .btn { padding: 15px 40px; border-radius: 50px; font-weight: 700; text-decoration: none; transition: all 0.3s; font-family: var(--font-ar); font-size: 1rem; border: 2px solid transparent; position: relative; overflow: hidden; z-index: 1; display: inline-flex; align-items: center; gap: 8px; }
+        .btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); z-index: -1; transition: left 0.4s ease; }
+        .btn:hover::before { left: 0; }
+        .btn-primary { color: #000; background: linear-gradient(90deg, var(--primary), var(--secondary)); box-shadow: 0 10px 30px rgba(0, 243, 255, 0.3); }
+        .btn-primary:hover { color: #000; transform: translateY(-3px); box-shadow: 0 15px 40px rgba(188, 19, 254, 0.4); }
+        .btn-secondary { color: var(--primary); border-color: var(--primary); background: transparent; }
+        .btn-secondary:hover { color: #000; border-color: transparent; }
+        .social-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .social-links a { width: 50px; height: 50px; border-radius: 50%; background: var(--card-bg); border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: center; color: var(--text-main); font-size: 1.3rem; text-decoration: none; transition: all 0.3s; backdrop-filter: blur(10px); }
+        .social-links a:hover { transform: translateY(-5px) scale(1.1); background: linear-gradient(135deg, var(--primary), var(--secondary)); color: #000; border-color: transparent; box-shadow: 0 10px 30px rgba(0, 243, 255, 0.3); }
+
+        /* ===== About / Stats ===== */
+        .about-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+        .glass-card { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 20px; padding: 40px; backdrop-filter: blur(20px); transition: all 0.4s; position: relative; overflow: hidden; }
+        .glass-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, var(--primary), var(--secondary)); transform: scaleX(0); transform-origin: left; transition: transform 0.4s; }
+        .glass-card:hover { transform: translateY(-10px); border-color: rgba(0, 243, 255, 0.3); box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .glass-card:hover::before { transform: scaleX(1); }
+        .card-icon { width: 60px; height: 60px; border-radius: 15px; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #000; margin-bottom: 20px; }
+        .card-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 15px; }
+        .card-text { color: var(--text-dim); line-height: 1.8; }
+
+        /* ===== Skills ===== */
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; }
+        .skill-item { background: var(--card-bg); border: 1px solid var(--glass-border); border-radius: 15px; padding: 30px 20px; text-align: center; transition: all 0.3s; cursor: default; }
+        .skill-item:hover { border-color: var(--primary); transform: scale(1.05); box-shadow: 0 10px 30px rgba(0, 243, 255, 0.1); }
+        .skill-icon { font-size: 2.5rem; margin-bottom: 15px; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .skill-name { font-weight: 700; font-size: 1.1rem; }
+
+        /* ===== Projects ===== */
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .project-card { border-radius: 20px; overflow: hidden; background: var(--card-bg); border: 1px solid var(--glass-border); transition: all 0.4s; position: relative; }
+        .project-card:hover { transform: translateY(-10px); box-shadow: 0 20px 50px rgba(188, 19, 254, 0.2); border-color: var(--secondary); }
+        .project-img { width: 100%; height: 200px; background: linear-gradient(135deg, #1a1a2e, #16213e); display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--primary); overflow: hidden; position: relative; }
+        .project-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: transform 0.5s; }
+        .project-card:hover .project-img img { transform: scale(1.1); opacity: 1; }
+        .project-info { padding: 25px; }
+        .project-tag { display: inline-block; font-size: 0.75rem; padding: 4px 12px; border-radius: 20px; background: rgba(0, 243, 255, 0.1); color: var(--primary); font-weight: 700; margin-left: 6px; margin-bottom: 10px; font-family: var(--font-en); }
+        .project-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+        .project-desc { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 20px; }
+        .project-links a { margin-left: 15px; color: var(--text-dim); font-size: 1.2rem; text-decoration: none; transition: 0.3s; }
+        .project-links a:hover { color: var(--primary); transform: scale(1.2); display: inline-block; }
+
+        /* ===== Contact ===== */
+        #contact { text-align: center; }
+        .contact-info { display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; margin-bottom: 50px; }
+        .contact-item { display: flex; align-items: center; gap: 15px; background: var(--card-bg); padding: 20px 30px; border-radius: 50px; border: 1px solid var(--glass-border); transition: 0.3s; }
+        .contact-item:hover { border-color: var(--primary); box-shadow: 0 10px 30px rgba(0, 243, 255, 0.1); }
+        .contact-icon { width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; color: #000; font-size: 1.2rem; flex-shrink: 0; }
+        .contact-text { text-align: right; }
+        .contact-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; font-family: var(--font-en); }
+        .contact-value { font-weight: 700; color: var(--text-main); text-decoration: none; transition: 0.3s; }
+        .contact-value:hover { color: var(--primary); }
+
+        /* Footer */
+        footer { padding: 40px 0; text-align: center; border-top: 1px solid var(--glass-border); color: var(--text-dim); font-size: 0.9rem; position: relative; z-index: 10; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-name { font-size: 2.5rem; }
+            .hero-title { font-size: 1.3rem; }
+            .section-title { font-size: 2rem; }
+            .contact-info { flex-direction: column; align-items: center; gap: 20px; }
+            .contact-item { width: 90%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- =================================================================
+     👇  بياناتك الشخصية - عدلها هنا فقط
+     ================================================================= -->
+<script>
+    const MY_DATA = {
+        name: "محمد رضا مرسي ابراهيم",
+        title: "أخصائي نظم معلومات جغرافية | ArcGIS Pro 3.7 & Web GIS",
+        bio: "متخصص في نظم المعلومات الجغرافية (GIS)، المساحة، والخرائط الموضوعية، وتصميم قواعد البيانات الجغرافية العلائقية والتحليلات ثلاثية الأبعاد عبر ArcGIS Pro 3.7 مع تطوير مهاراتي في Python وWeb GIS.",
+        email: "",
+        phone: "01200270833",
+        location: "طنطا، مصر",
+        social: {
+            linkedin: "https://www.linkedin.com/in/mohamed-reda-362016406?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+            github: "",
+            twitter: "",
+            behance: "",
+            youtube: "",
+            instagram: "https://www.instagram.com/m.r.m.21.1?bqrl=MXJrZzFnMnFpY210eQ==",
+            tiktok: "https://www.tiktok.com/@dekoo555?_r=1&_t=ZS-9CIWtuB7LAE"
+        },
+        skills: [
+            { name: "ArcGIS Pro 3.7", icon: "fa-solid fa-earth-americas" },
+            { name: "File Geodatabase", icon: "fa-solid fa-database" },
+            { name: "3D GIS Analysis", icon: "fa-solid fa-cube" },
+            { name: "خرائط التوزيعات", icon: "fa-solid fa-map-location-dot" },
+            { name: "Web GIS", icon: "fa-solid fa-globe" },
+            { name: "Python", icon: "fa-brands fa-python" },
+            { name: "ArcGIS Online", icon: "fa-solid fa-cloud" },
+            { name: "ArcMap", icon: "fa-solid fa-compass" }
+        ],
+        projects: [
+            {
+                title: "مشروع خرائط وتحليل كومباوند جاردينيا ثلاثي الأبعاد",
+                desc: "رقمنة المعالم وتصميم إخراج خرائطي متكامل وبنية جاهزة للتحليل ثلاثي الأبعاد لكومباوند جاردينيا باستخدام ArcGIS Pro 3.7.",
+                tags: ["ArcGIS Pro 3.7", "3D GIS", "Cartography"],
+                image: "https://picsum.photos/seed/gardenia3d/600/400",
+                link: "#",
+                code: "#"
+            },
+            {
+                title: "مخطط قاعدة بيانات جغرافية (File Geodatabase Schema)",
+                desc: "تصميم وإعداد بنية قاعدة بيانات جغرافية علائقية مع Domains وSubtypes لـ Building وParcel وTrees في ArcGIS Pro 3.7.",
+                tags: ["Geodatabase", "Domains", "Subtypes"],
+                image: "https://picsum.photos/seed/geodatabase/600/400",
+                link: "#",
+                code: "#"
+            },
+            {
+                title: "تطبيقات وخرائط التوزيعات والـ Web GIS",
+                desc: "إعداد خرائط التوزيعات الموضوعية وتطوير تطبيقات الويب الجغرافية المدعومة بالبرمجة عبر Python.",
+                tags: ["Web GIS", "Python", "Thematic Maps"],
+                image: "https://picsum.photos/seed/webgis/600/400",
+                link: "#",
+                code: "#"
+            }
+        ],
+        aboutCards: [
+            { icon: "fa-solid fa-database", title: "قواعد البيانات الجغرافية", desc: "أصمم هياكل File Geodatabase منظمة مع Domains وSubtypes لضمان دقة البيانات الجغرافية وسهولة إدارتها وتوسعها." },
+            { icon: "fa-solid fa-layer-group", title: "3D GIS & Cartography", desc: "أدمج التحليلات ثلاثية الأبعاد مع إخراج خرائط التوزيعات الموضوعية والرقمنة الدقيقة في ArcGIS Pro 3.7." },
+            { icon: "fa-solid fa-code", title: "Python & Web GIS", desc: "أطوّر أدواتي في Python وWeb GIS لبناء حلول جغرافية تفاعلية ومواكبة للتطبيقات الحديثة." }
+        ]
+    };
+</script>
+<!-- =================================================================
+     انتهى قسم التعديل
+     ================================================================= -->
+
+<!-- Canvas للخلفية ثلاثية الأبعاد -->
+<canvas id="bg-canvas"></canvas>
+
+<main class="container">
+    <!-- HERO -->
+    <section id="hero" class="visible">
+        <div class="hero-content">
+            <div class="hero-greeting">مرحباً، أنا</div>
+            <h1 class="hero-name" id="heroName">اسمي</h1>
+            <div class="hero-title" id="heroTitle">المسمى الوظيفي</div>
+            <p class="hero-bio" id="heroBio">نبذة عني...</p>
+            <div class="hero-btns">
+                <a href="#projects" class="btn btn-primary">أعمالي <i class="fa-solid fa-arrow-left"></i></a>
+                <a href="#contact" class="btn btn-secondary" id="contactHeroBtn">تواصل معي <i class="fa-solid fa-paper-plane"></i></a>
+            </div>
+            <div class="social-links" id="socialLinks"></div>
+        </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section id="about">
+        <h2 class="section-title">من <span>أنا</span></h2>
+        <div class="about-grid" id="aboutGrid"></div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills">
+        <h2 class="section-title">مهاراتي <span>التقنية</span></h2>
+        <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+        <h2 class="section-title">أبرز <span>المشاريع</span></h2>
+        <div class="projects-grid" id="projectsGrid"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+        <h2 class="section-title">تواصل <span>معي</span></h2>
+        <div class="contact-info" id="contactInfo"></div>
+        <a href="#contact" class="btn btn-primary" id="contactBtn">تواصل مباشر <i class="fa-solid fa-paper-plane"></i></a>
+    </section>
+</main>
+
+<footer>
+    <p>تم التصميم والبرمجة بـ <i class="fa-solid fa-heart" style="color: var(--accent);"></i> باستخدام Three.js & Vanilla JS | © <span id="year"></span> <span id="footerName">الاسم</span></p>
+</footer>
+
+<!-- المكتبات الخارجية (CDN) - Importmap لـ Three.js -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+// ============================================================
+// 1. تعبئة البيانات في الصفحة (DOM Rendering)
+// ============================================================
+document.getElementById('heroName').textContent = MY_DATA.name;
+document.getElementById('heroBio').textContent = MY_DATA.bio;
+document.getElementById('footerName').textContent = MY_DATA.name;
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const contactBtnFooter = document.getElementById('contactBtn');
+const contactBtnHero = document.getElementById('contactHeroBtn');
+
+function setupContactButton(btn) {
+    if (!btn) return;
+    if (MY_DATA.email && MY_DATA.email.trim() !== "") {
+        btn.href = `mailto:${MY_DATA.email}`;
+        btn.innerHTML = `أرسل رسالة <i class="fa-solid fa-paper-plane"></i>`;
+    } else if (MY_DATA.phone && MY_DATA.phone.trim() !== "") {
+        btn.href = `tel:${MY_DATA.phone.replace(/\s+/g, '')}`;
+        btn.innerHTML = `اتصل بي الآن <i class="fa-solid fa-phone"></i>`;
+    } else {
+        btn.href = "#contact";
+        btn.innerHTML = `معلومات التواصل <i class="fa-solid fa-address-book"></i>`;
+    }
+}
+setupContactButton(contactBtnFooter);
+setupContactButton(contactBtnHero);
+
+// تأثير الكتابة للمسمى الوظيفي
+const heroTitleEl = document.getElementById('heroTitle');
+const titleText = MY_DATA.title || "";
+heroTitleEl.innerHTML = `<span id="typedText"></span><span class="typed-cursor">|</span>`;
+const typedTextEl = document.getElementById('typedText');
+let charIndex = 0;
+
+function typeWriter() {
+    if (charIndex <= titleText.length) {
+        typedTextEl.textContent = titleText.slice(0, charIndex);
+        charIndex++;
+        setTimeout(typeWriter, 75);
+    }
+}
+typeWriter();
+
+// روابط التواصل الاجتماعي
+const socialConfig = [
+    { key: 'linkedin', icon: 'fa-brands fa-linkedin-in', label: 'LinkedIn' },
+    { key: 'instagram', icon: 'fa-brands fa-instagram', label: 'Instagram' },
+    { key: 'tiktok', icon: 'fa-brands fa-tiktok', label: 'TikTok' },
+    { key: 'github', icon: 'fa-brands fa-github', label: 'GitHub' },
+    { key: 'twitter', icon: 'fa-brands fa-twitter', label: 'Twitter' },
+    { key: 'behance', icon: 'fa-brands fa-behance', label: 'Behance' },
+    { key: 'youtube', icon: 'fa-brands fa-youtube', label: 'YouTube' }
+];
+const socialLinksEl = document.getElementById('socialLinks');
+socialConfig.forEach(item => {
+    const url = MY_DATA.social?.[item.key];
+    if (url && url.trim() !== "") {
+        const a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.setAttribute('aria-label', item.label);
+        a.innerHTML = `<i class="${item.icon}"></i>`;
+        socialLinksEl.appendChild(a);
+    }
+});
+
+// كروت "من أنا"
+const aboutGridEl = document.getElementById('aboutGrid');
+(MY_DATA.aboutCards || []).forEach(card => {
+    const div = document.createElement('div');
+    div.className = 'glass-card';
+    div.innerHTML = `
+        <div class="card-icon"><i class="${card.icon}"></i></div>
+        <h3 class="card-title">${card.title}</h3>
+        <p class="card-text">${card.desc}</p>
+    `;
+    aboutGridEl.appendChild(div);
+});
+
+// المهارات التقنية
+const skillsGridEl = document.getElementById('skillsGrid');
+(MY_DATA.skills || []).forEach(skill => {
+    const div = document.createElement('div');
+    div.className = 'skill-item';
+    div.innerHTML = `
+        <div class="skill-icon"><i class="${skill.icon}"></i></div>
+        <div class="skill-name">${skill.name}</div>
+    `;
+    skillsGridEl.appendChild(div);
+});
+
+// المشاريع
+const projectsGridEl = document.getElementById('projectsGrid');
+(MY_DATA.projects || []).forEach(proj => {
+    const tagsHtml = (proj.tags || []).map(t => `<span class="project-tag">${t}</span>`).join('');
+    const div = document.createElement('div');
+    div.className = 'project-card';
+    div.innerHTML = `
+        <div class="project-img">
+            <img src="${proj.image}" alt="${proj.title}" loading="lazy">
+        </div>
+        <div class="project-info">
+            <div>${tagsHtml}</div>
+            <h3 class="project-title">${proj.title}</h3>
+            <p class="project-desc">${proj.desc}</p>
+            <div class="project-links">
+                ${proj.link ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" title="معاينة المشروع"><i class="fa-solid fa-up-right-from-square"></i></a>` : ''}
+                ${proj.code ? `<a href="${proj.code}" target="_blank" rel="noopener noreferrer" title="الكود المصدري"><i class="fa-brands fa-github"></i></a>` : ''}
+            </div>
+        </div>
+    `;
+    projectsGridEl.appendChild(div);
+});
+
+// بيانات التواصل
+const contactInfoEl = document.getElementById('contactInfo');
+const contactItems = [
+    MY_DATA.email && MY_DATA.email.trim() !== "" ? { icon: 'fa-solid fa-envelope', label: 'البريد الإلكتروني', value: MY_DATA.email, href: `mailto:${MY_DATA.email}` } : null,
+    MY_DATA.phone && MY_DATA.phone.trim() !== "" ? { icon: 'fa-solid fa-phone', label: 'الهاتف', value: MY_DATA.phone, href: `tel:${MY_DATA.phone.replace(/\s+/g, '')}` } : null,
+    MY_DATA.location && MY_DATA.location.trim() !== "" ? { icon: 'fa-solid fa-location-dot', label: 'الموقع', value: MY_DATA.location, href: null } : null
+].filter(Boolean);
+
+contactItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'contact-item';
+    const valueHtml = item.href
+        ? `<a href="${item.href}" class="contact-value" dir="ltr">${item.value}</a>`
+        : `<span class="contact-value">${item.value}</span>`;
+    div.innerHTML = `
+        <div class="contact-icon"><i class="${item.icon}"></i></div>
+        <div class="contact-text">
+            <div class="contact-label">${item.label}</div>
+            ${valueHtml}
+        </div>
+    `;
+    contactInfoEl.appendChild(div);
+});
+
+// ظهور الأقسام عند التمرير
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('section').forEach(sec => observer.observe(sec));
+
+// ============================================================
+// 2. المحرك ثلاثي الأبعاد (Three.js) - خلفية جسيمات تفاعلية
+// ============================================================
+import * as THREE from 'three';
+
+const PARTICLE_COUNT = 1800;
+
+const canvas = document.getElementById('bg-canvas');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 50;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+scene.add(ambientLight);
+const pointLight1 = new THREE.PointLight(0x00f3ff, 120, 150);
+pointLight1.position.set(25, 25, 25);
+scene.add(pointLight1);
+const pointLight2 = new THREE.PointLight(0xbc13fe, 120, 150);
+pointLight2.position.set(-25, -25, 20);
+scene.add(pointLight2);
+
+const positions = new Float32Array(PARTICLE_COUNT * 3);
+const colors = new Float32Array(PARTICLE_COUNT * 3);
+const sizes = new Float32Array(PARTICLE_COUNT);
+
+const colorPrimary = new THREE.Color(0x00f3ff);
+const colorSecondary = new THREE.Color(0xbc13fe);
+
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const radius = 20 + Math.random() * 30;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+
+    positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+    positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
+    positions[i * 3 + 2] = radius * Math.cos(phi);
+
+    const mixFactor = Math.random();
+    const c = colorPrimary.clone().lerp(colorSecondary, mixFactor);
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+
+    sizes[i] = Math.random() * 1.5 + 0.5;
+}
+
+const particlesGeometry = new THREE.BufferGeometry();
+particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+particlesGeometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+const particlesMaterial = new THREE.PointsMaterial({
+    size: 0.9,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.85,
+    sizeAttenuation: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+});
+
+const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+scene.add(particles);
+
+const shapesGroup = new THREE.Group();
+scene.add(shapesGroup);
+
+const shapeGeometries = [
+    new THREE.IcosahedronGeometry(2.8, 0),
+    new THREE.OctahedronGeometry(2.8, 0),
+    new THREE.TetrahedronGeometry(2.8, 0),
+    new THREE.TorusGeometry(2.2, 0.8, 8, 16)
+];
+
+const shapeMaterial = new THREE.MeshPhysicalMaterial({
+    color: 0x00f3ff,
+    metalness: 0.3,
+    roughness: 0.35,
+    clearcoat: 1,
+    clearcoatRoughness: 0.1,
+    wireframe: false,
+    side: THREE.DoubleSide
+});
+
+for (let i = 0; i < 15; i++) {
+    const geo = shapeGeometries[Math.floor(Math.random() * shapeGeometries.length)];
+    const mat = shapeMaterial.clone();
+    mat.color = colorPrimary.clone().lerp(colorSecondary, Math.random());
+    mat.wireframe = i % 3 === 0;
+
+    const mesh = new THREE.Mesh(geo, mat);
+    const baseX = (Math.random() - 0.5) * 80;
+    const baseY = (Math.random() - 0.5) * 80;
+    const baseZ = (Math.random() - 0.5) * 50 - 20;
+
+    mesh.position.set(baseX, baseY, baseZ);
+    mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    mesh.userData = {
+        baseY,
+        rotSpeed: {
+            x: (Math.random() - 0.5) * 0.008,
+            y: (Math.random() - 0.5) * 0.008,
+            z: (Math.random() - 0.5) * 0.008
+        },
+        floatOffset: Math.random() * Math.PI * 2,
+        floatSpeed: 0.6 + Math.random() * 0.8
+    };
+    shapesGroup.add(mesh);
+}
+
+let mouseX = 0;
+let mouseY = 0;
+let targetX = 0;
+let targetY = 0;
+
+window.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+window.addEventListener('scroll', () => {
+    const scrollY = window.scrollY;
+    camera.position.y = -scrollY * 0.015;
+});
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+});
+
+const clock = new THREE.Clock();
+
+function animate() {
+    requestAnimationFrame(animate);
+    const elapsedTime = clock.getElapsedTime();
+
+    targetX += (mouseX * 8 - targetX) * 0.04;
+    targetY += (-mouseY * 8 - targetY) * 0.04;
+
+    camera.position.x = targetX;
+    camera.position.y += (targetY - camera.position.y) * 0.02;
+    camera.lookAt(scene.position);
+
+    particles.rotation.y = elapsedTime * 0.04;
+    particles.rotation.x = elapsedTime * 0.015;
+
+    shapesGroup.children.forEach(mesh => {
+        const { baseY, rotSpeed, floatOffset, floatSpeed } = mesh.userData;
+        mesh.rotation.x += rotSpeed.x;
+        mesh.rotation.y += rotSpeed.y;
+        mesh.rotation.z += rotSpeed.z;
+        mesh.position.y = baseY + Math.sin(elapsedTime * floatSpeed + floatOffset) * 2.5;
+    });
+
+    renderer.render(scene, camera);
+}
+
+animate();
+</script>
+</body>
+</html>
